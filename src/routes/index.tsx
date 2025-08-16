@@ -12,6 +12,7 @@ type TranscriptionRequest = {
   lastError?: string | null;
   transcription?: string;
   latency?: number;
+  colo?: string;
   createdAt: number;
   audioBlob?: Blob;
 };
@@ -142,9 +143,10 @@ function TranscriptionApp() {
             req.id === request.id
               ? {
                   ...req,
-                  status: "completed",
+                  status: "completed" as const,
                   transcription: result.transcription,
                   latency: totalLatency,
+                  colo: result.colo as string,
                   lastError: null,
                 }
               : req,
@@ -244,11 +246,11 @@ function TranscriptionApp() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+    <div className="min-h-screen bg-blue-50">
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full mb-4">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-full mb-4">
             <svg
               className="w-8 h-8 text-white"
               fill="currentColor"
@@ -289,7 +291,7 @@ function TranscriptionApp() {
                     if (file) handleFileUpload(file);
                   }}
                 />
-                <div className="flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-md group-hover:shadow-lg transform group-hover:scale-105">
+                <div className="flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 shadow-md group-hover:shadow-lg transform group-hover:scale-105">
                   <svg
                     className="w-5 h-5 mr-2"
                     fill="currentColor"
@@ -312,8 +314,8 @@ function TranscriptionApp() {
                 onClick={isRecording ? stopRecording : startRecording}
                 className={`flex items-center px-6 py-3 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 ${
                   isRecording
-                    ? "bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white"
-                    : "bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white"
+                    ? "bg-red-600 hover:bg-red-700 text-white"
+                    : "bg-blue-600 hover:bg-blue-700 text-white"
                 }`}
               >
                 {isRecording ? (
@@ -445,6 +447,11 @@ function TranscriptionApp() {
                               ⚡ {formatLatency(request.latency)}
                             </span>
                           )}
+                          {request.colo && (
+                            <span className="text-green-600 font-medium">
+                              🌍 {request.colo}
+                            </span>
+                          )}
                           {request.attempts > 1 && (
                             <span className="text-orange-600">
                               Attempt {request.attempts}
@@ -456,7 +463,7 @@ function TranscriptionApp() {
                       {request.status === "failed" && request.audioBlob && (
                         <button
                           onClick={() => handleRetry(request)}
-                          className="ml-4 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-sm hover:shadow-md transform hover:scale-105 flex items-center"
+                          className="ml-4 px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-all duration-200 shadow-sm hover:shadow-md transform hover:scale-105 flex items-center"
                         >
                           <svg
                             className="w-4 h-4 mr-1"
